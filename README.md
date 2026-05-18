@@ -64,6 +64,44 @@ upload(r"C:\Users\yourusername\Videos\your-video-here.mov")
 
 The bot reads captions from a `caption.txt` file. Each line in the file should be a separate caption or hashtag.
 
+## Public Data Pipeline (TikAPI or TikTok Ads API)
+
+This project also includes a pipeline to collect data and generate `caption.txt` automatically, with two backend options:
+- `tikapi`: non-official REST API with `X-API-KEY`
+- `ads`: official TikTok Ads API with `Access-Token`
+
+### Configure environment
+
+```bash
+copy .env.example .env
+```
+
+Edit `.env` with your key values and endpoint paths.
+
+### Dry run (no external request)
+
+```bash
+python run_pipeline.py --dry-run
+```
+
+### Real run with TikAPI backend
+
+```bash
+python run_pipeline.py --backend tikapi --hashtag fyp --profile tiktok --count 30
+```
+
+### Real run with Ads backend
+
+```bash
+python run_pipeline.py --backend ads --ads-endpoint /v1.3/ad/get/ --advertiser-id 1234567890 --count 30
+```
+
+### Upload using generated caption
+
+```bash
+python run.py --video "C:\path\to\video.mp4"
+```
+
 ## Known Issues
 
 - **Login Timeout**: If you are unable to log in within 50 seconds, you may need to increase the wait time in the script.

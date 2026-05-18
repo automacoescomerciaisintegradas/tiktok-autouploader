@@ -1,6 +1,8 @@
 import time
 import random
 import requests
+import argparse
+from pathlib import Path
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
@@ -10,26 +12,9 @@ from selenium.webdriver.common.keys import Keys
 from selenium.common.exceptions import NoSuchElementException
 from webdriver_manager.chrome import ChromeDriverManager as CM
 
-print('=====================================================================================================')
-print('Heyy, you have to login manully on tiktok, so the bot will wait you 1 minute for loging in manually!')
-print('=====================================================================================================')
-time.sleep(8)
-print('Running bot now, get ready and login manually...')
-time.sleep(4)
+BASE_DIR = Path(__file__).resolve().parent
 
-options = webdriver.ChromeOptions()
-bot = webdriver.Chrome(options=options,  executable_path=CM().install())
-bot.set_window_size(1680, 900)
-
-bot.get('https://www.tiktok.com/login')
-ActionChains(bot).key_down(Keys.CONTROL).send_keys(
-    '-').key_up(Keys.CONTROL).perform()
-ActionChains(bot).key_down(Keys.CONTROL).send_keys(
-    '-').key_up(Keys.CONTROL).perform()
-print('Waiting 50s for manual login...')
-time.sleep(50)
-bot.get('https://www.tiktok.com/upload/?lang=en')
-time.sleep(3)
+bot = None
 
 
 def check_exists_by_xpath(driver, xpath):
@@ -41,7 +26,7 @@ def check_exists_by_xpath(driver, xpath):
     return True
 
 
-def upload(video_path):
+def upload(video_path, caption_file):
     while True:
         file_uploader = bot.find_element_by_xpath(
             '//*[@id="main"]/div[2]/div/div[2]/div[2]/div/div/input')
@@ -57,7 +42,7 @@ def upload(video_path):
         # ActionChains(bot).key_down(Keys.CONTROL).send_keys(
         #     'v').key_up(Keys.CONTROL).perform()
 
-        with open(r"caption.txt", "r") as f:
+        with open(caption_file, "r", encoding="utf-8") as f:
             tags = [line.strip() for line in f]
 
         for tag in tags:
@@ -99,8 +84,42 @@ def upload(video_path):
         time.sleep(1)
 
 
-# ================================================================
-# Here is the path of the video that you want to upload in tiktok.
-# Plese edit the path because this is different to everyone.
-upload(r"C:\Users\redi\Videos\your-video-here.mov")
-# ================================================================
+def parse_args():
+    parser = argparse.ArgumentParser(description="Upload a video to TikTok with Selenium.")
+    parser.add_argument("--video", required=True, help="Absolute path to the video file to upload.")
+    parser.add_argument(
+        "--caption-file",
+        default=str(BASE_DIR / "caption.txt"),
+        help="Path to caption file (one tag/line). Defaults to caption.txt in project folder.",
+    )
+    return parser.parse_args()
+
+
+def start_browser_and_login():
+    global bot
+    print('=====================================================================================================')
+    print('Heyy, you have to login manully on tiktok, so the bot will wait you 1 minute for loging in manually!')
+    print('=====================================================================================================')
+    time.sleep(8)
+    print('Running bot now, get ready and login manually...')
+    time.sleep(4)
+
+    options = webdriver.ChromeOptions()
+    bot = webdriver.Chrome(options=options, executable_path=CM().install())
+    bot.set_window_size(1680, 900)
+
+    bot.get('https://www.tiktok.com/login')
+    ActionChains(bot).key_down(Keys.CONTROL).send_keys('-').key_up(Keys.CONTROL).perform()
+    ActionChains(bot).key_down(Keys.CONTROL).send_keys('-').key_up(Keys.CONTROL).perform()
+    print('Waiting 50s for manual login...')
+    time.sleep(50)
+    bot.get('https://www.tiktok.com/upload/?lang=en')
+    time.sleep(3)
+
+
+if __name__ == "__main__":
+    args = parse_args()
+    video_path = str(Path(args.video).expanduser().resolve())
+    caption_path = str(Path(args.caption_file).expanduser().resolve())
+    start_browser_and_login()
+    upload(video_path, caption_path)

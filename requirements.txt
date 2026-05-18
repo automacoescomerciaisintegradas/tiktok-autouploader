@@ -5,3 +5,5 @@ requests==2.25.0
 selenium==3.141.0
 urllib3==1.26.2
 webdriver_manager
+python-dotenv
+flask
